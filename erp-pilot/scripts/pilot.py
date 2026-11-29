@@ -228,6 +228,8 @@ def traceability_problems(data: dict, phase: str = "acceptance", run_dir: Path |
 # ---------- commands ----------
 
 def cmd_init(a: argparse.Namespace) -> None:
+    if not (a.title_en or a.title_ru):
+        die("init needs --title-en (or --title-ru)")
     d = Path(a.dir)
     path = d / "state.json"
     if path.exists() and not a.force:
@@ -239,7 +241,7 @@ def cmd_init(a: argparse.Namespace) -> None:
         "schema": 1,
         "run": {
             "id": run_id,
-            "title": {"ru": a.title_ru, "en": a.title_en or a.title_ru},
+            "title": {"ru": a.title_ru or a.title_en, "en": a.title_en or a.title_ru},
             "mode": a.mode,
             "depth": a.depth,
             "started_at": started,
@@ -267,7 +269,7 @@ def cmd_init(a: argparse.Namespace) -> None:
         src = HERE.parent / "templates" / name
         dst = d / name
         if src.exists() and not dst.exists():
-            text = src.read_text(encoding="utf-8").replace("<run-id>", run_id).replace("<дата>", today)
+            text = src.read_text(encoding="utf-8").replace("<run-id>", run_id).replace("<date>", today).replace("<дата>", today)
             dst.write_text(text, encoding="utf-8")
     print(f"created {path}")
 
@@ -538,8 +540,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("init", help="create a new run")
     p.add_argument("--id", help="run id (default: directory name)")
-    p.add_argument("--title-ru", required=True)
-    p.add_argument("--title-en")
+    p.add_argument("--title-en", help="run title (at least one of --title-en / --title-ru is required)")
+    p.add_argument("--title-ru", help="optional Russian title for the dashboard's RU switch")
     p.add_argument("--mode", choices=MODES, default="semi-automatic")
     p.add_argument("--depth", choices=DEPTHS, default="normal")
     p.add_argument("--repo", required=True, help="owner/name of the target repository")

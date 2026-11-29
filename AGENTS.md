@@ -39,8 +39,10 @@ rules below are not optional.
 
 ## Content rules
 
-- Skills are written in Russian; Cyrillic text next to Latin identifiers is expected
-  and already accepted in the baselines (rule AE4).
+- On this branch (`english`) skills are written in English; the Russian original lives
+  on `main` and the two branches are not merged into each other. A few Russian strings
+  remain on purpose (the dashboard's RU switch and title examples); Cyrillic text next to
+  Latin identifiers is accepted in the baselines (rule AE4).
 - Skills must stay project-agnostic: no company names, domains, or account names
   (the CI frontmatter step rejects some of them explicitly).
 - `SKILL.md` must start with YAML frontmatter whose `name` equals the directory name

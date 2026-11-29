@@ -1,24 +1,25 @@
-# План — <run-id>
+# Plan — <run-id>
 
-Тикеты вертикальные (миграция + логика + UI + тест), с явными зависимостями. Истина — `state.json`
-(`pilot.py ticket list`); GitHub Issues создаются после ворот и получают URL через `pilot.py ticket set T-n --url`.
+Tickets are vertical (migration + logic + UI + test) with explicit dependencies. The truth is `state.json`
+(`pilot.py ticket list`); tracker issues are created after the gate and get their URL through
+`pilot.py ticket set T-n --url`.
 
-## Порядок
+## Order
 
 1. T-n → T-m → …
 
-## Тикеты
+## Tickets
 
-### T-n — <название>
+### T-n — <title>
 
-- **Требования:** R-n
-- **Зависит от:** —
-- **Что сделать:**
-- **Критерии приёмки:**
+- **Requirements:** R-n
+- **Depends on:** —
+- **What to do:**
+- **Acceptance criteria:**
   - [ ]
-- **Риск / откат:**
+- **Risk / rollback:**
 
-## Выкат
+## Rollout
 
-- Ветка `pilot/<run-id>`, PR в `main`, превью: <url>.
-- Миграции: когда и кем применяются.
+- Branch `pilot/<run-id>`, PR into `main`, preview: <url>.
+- Migrations: when and by whom they are applied.

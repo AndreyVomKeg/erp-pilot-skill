@@ -1,125 +1,141 @@
-# Этапы ERP Pilot: вход, выход, глубина
+# ERP Pilot phases: input, output, depth
 
-Читай раздел нужного этапа перед его началом. Статусы этапа в `state.json`: `ahead` → `active` → `done` | `skipped`.
-Переход — только командой `pilot.py phase <id> start|done|skip`. `done` сам запускает проверку трассировки
-для этапа (колонка «Проверка `done`») и отказывает при пропусках; `skip` возможен только для активного или
-следующего этапа и невозможен для `requirements` и `acceptance`.
+Read the section of a phase before starting it. Phase statuses in `state.json`: `ahead` → `active` → `done` | `skipped`.
+Transitions happen only through `pilot.py phase <id> start|done|skip`. `done` runs the traceability check for that
+phase (column "`done` check") and refuses when there are gaps; `skip` works only for the active or the next phase
+and never for `requirements` and `acceptance`.
 
-## Сводная таблица
+## Summary table
 
-| # | Этап (`id`) | Вход | Выход (обязательный артефакт) | Проверка `done` | Ворота semi-automatic |
+| # | Phase (`id`) | Input | Output (required artifact) | `done` check | Semi-automatic gate |
 |---|---|---|---|---|---|
-| 1 | Preflight (`preflight`) | бриф, доступ к репозиторию | ветка `pilot/<run-id>`, `state.json`, constraints, helpers, опубликованный дашборд | — | нет |
-| 2 | Requirements (`requirements`) | бриф | все `R-n` в state со `source`; строка `\| R-n \|` в `requirements.md` | ≥1 требование, у каждого источник и строка в таблице | **да** — список `R-n` подтверждён |
-| 3 | Briefing (`briefing`) | список `R-n` | ответы в `note` требований; неясных `R-n` нет | как у Requirements | нет (вопросы сами по себе остановка) |
-| 4 | Spec (`spec`) | `R-n` без вопросов | у каждого живого `R-n` есть `spec: S-n` и заголовок `### S-n — R-n` в `spec.md` | + спека и заголовок у каждого `R-n` | нет |
-| 5 | Plan (`plan`) | `spec.md` | `plan.md`, тикеты `T-n` с `requirements`, `R-n` → `planned` | + живой тикет у каждого `R-n`, у каждого `T-n` есть `R-n` | **да** — перед публикацией в трекер |
-| 6 | Development (`development`) | согласованный план | коммиты/PR, тикеты `review` или `done` | + нет тикетов `todo`/`in_progress` | нет |
-| 7 | Code review (`code_review`) | PR | отчёт ревью по двум осям; замечания → `T-n` | + все тикеты `done`/`dropped` | нет |
-| 8 | Acceptance (`acceptance`) | ревью закрыто | `acceptance.md`, `R-n` → `verified`/`dropped` | + каждое `R-n` `verified`/`dropped` с причиной и строкой в `acceptance.md` | **да** — подпись пользователя |
+| 1 | Preflight (`preflight`) | brief, repository access | branch `pilot/<run-id>`, `state.json`, constraints, helpers, published dashboard | — | no |
+| 2 | Requirements (`requirements`) | brief | every `R-n` in state with a `source`; a row `\| R-n \|` in `requirements.md` | ≥1 requirement, each with a source and a table row | **yes** — the `R-n` list is confirmed |
+| 3 | Briefing (`briefing`) | the `R-n` list | answers in the requirements' `note`; no unclear `R-n` left | same as Requirements | no (the questions are a stop in themselves) |
+| 4 | Spec (`spec`) | `R-n` without open questions | every live `R-n` has `spec: S-n` and a heading `### S-n — R-n` in `spec.md` | + a spec and a heading for every `R-n` | no |
+| 5 | Plan (`plan`) | `spec.md` | `plan.md`, tickets `T-n` with `requirements`, `R-n` → `planned` | + a live ticket for every `R-n`, an `R-n` for every `T-n` | **yes** — before publishing to the tracker |
+| 6 | Development (`development`) | the agreed plan | commits/PR, tickets in `review` or `done` | + no tickets in `todo`/`in_progress` | no |
+| 7 | Code review (`code_review`) | PR | a review report along two axes; findings → `T-n` | + all tickets `done`/`dropped` | no |
+| 8 | Acceptance (`acceptance`) | review closed | `acceptance.md`, `R-n` → `verified`/`dropped` | + every `R-n` `verified`/`dropped` with a reason and a row in `acceptance.md` | **yes** — the user's sign-off |
 
-## Глубина
+## Depth
 
-| Что | `light` | `normal` | `deep` |
+| What | `light` | `normal` | `deep` |
 |---|---|---|---|
-| Briefing | только блокирующие вопросы | вопросы по каждому неясному `R-n` | полный опрос (навык роли `interview`), глоссарий/ADR проекта |
-| Spec | таблица `R-n → решение` + минимальные разделы `S-n` | `spec.md` целиком | + схема данных, матрица прав, крайние случаи, миграции отдельно |
-| Plan | 1–3 тикета, без публикации в трекер | тикеты с зависимостями, публикация после ворот | + оценка риска, порядок выката, откат |
-| Development | один PR | один PR, коммиты по `T-n` | PR на тикет, скриншоты UI до/после |
-| Code review | ось «стандарты» | обе оси | обе оси + регрессионный тест на каждое исправление |
-| Acceptance | чек по списку `R-n` | + шаги на превью, скриншоты | + проверка на проде после слияния, запись в журнал |
+| Briefing | blocking questions only | questions on every unclear `R-n` | a full interview (the `interview` role skill), the project's glossary/ADRs |
+| Spec | a table `R-n → decision` + minimal `S-n` sections | the whole `spec.md` | + data schema, access matrix, edge cases, migrations as a separate part |
+| Plan | 1–3 tickets, no publishing to the tracker | tickets with dependencies, published after the gate | + risk assessment, rollout order, rollback |
+| Development | one PR | one PR, commits per `T-n` | a PR per ticket, UI screenshots before/after |
+| Code review | the "standards" axis | both axes | both axes + a regression test for every fix |
+| Acceptance | a check against the `R-n` list | + steps on the preview, screenshots | + a check on production after the merge, a changelog entry |
 
-## Детали по этапам
+## Phase details
 
-### 1. Preflight — окно запуска
+### 1. Preflight — launch prompt
 
-Покажи одно окно выбора (до трёх вопросов), если ответы не следуют из запроса пользователя. Варианты — ровно эти:
+Show one choice prompt (up to three questions) if the answers do not follow from the user's request. The options
+are exactly these:
 
-**Режим** — «Где останавливаться и спрашивать вас?»
-- `Ручной` — пауза после каждого из восьми этапов; максимум контроля.
-- `Полуавтомат` (по умолчанию) — остановки только на воротах: после списка требований, на вопросах по брифу, после плана, перед подписью приёмки.
-- `Автомат` — только блокеры и финальный отчёт; код пишется без промежуточных согласований.
-  Предупреди в тексте варианта: этот режим отключает ворота после Requirements и Plan — остаются только подпись
-  Acceptance и запрет сливать PR без слова пользователя.
+**Mode** — "Where should I stop and ask you?"
+- `Manual` — a pause after each of the eight phases; maximum control.
+- `Semi-automatic` (default) — stops only at the gates: after the requirements list, on questions about the brief,
+  after the plan, before the acceptance sign-off.
+- `Automatic` — blockers and the final report only; code is written without intermediate approvals.
+  Warn in the option text: this mode switches off the gates after Requirements and Plan — what remains is the
+  Acceptance sign-off and the ban on merging a PR without the user's word.
 
-**Глубина** — «Насколько подробные артефакты и проверки нужны?»
-- `Лёгкая` — только блокирующие вопросы, 1–3 тикета, один PR, ревью по стандартам.
-- `Обычная` (по умолчанию) — вопросы по каждому неясному требованию, полная спека, тикеты с зависимостями, ревью по двум осям.
-- `Глубокая` — полный опрос с глоссарием/ADR, схема данных и матрица прав, PR на тикет, регрессионные тесты, проверка на проде.
+**Depth** — "How detailed should the artifacts and checks be?"
+- `Light` — blocking questions only, 1–3 tickets, one PR, a review against standards.
+- `Normal` (default) — questions on every unclear requirement, a full spec, tickets with dependencies, a two-axis
+  review.
+- `Deep` — a full interview with glossary/ADRs, data schema and access matrix, a PR per ticket, regression tests,
+  a check on production.
 
-**Служебные файлы** (только если защита основной ветки не позволяет решить самому) — «Что делать с папкой `.pilot/` при слиянии?»
-- `Оставить как журнал` — артефакты прогона попадают в основную ветку вместе с кодом.
-- `Удалить перед слиянием` — последний коммит PR убирает `.pilot/`; дашборд остаётся опубликованным сайтом.
+**Service files** (only if the main-branch protection does not let you decide yourself) — "What should happen to
+the `.pilot/` folder at merge?"
+- `Keep as a log` — the run artifacts land in the main branch together with the code.
+- `Remove before merge` — the last commit of the PR removes `.pilot/`; the dashboard stays available where it was
+  published.
 
-Выбранное запиши: `pilot.py init --mode … --depth …` и `pilot.py set --constraint ".pilot/: <решение>"`.
-Если пользователь назвал режим словами («вручную», «сам», «поглубже»), сопоставь и окно не показывай.
+Record the choice: `pilot.py init --mode … --depth …` and `pilot.py set --constraint ".pilot/: <decision>"`.
+If the user named the mode in words ("by hand", "on your own", "go deeper"), map it and do not show the prompt.
 
-### 1. Preflight — чек-лист
+### 1. Preflight — checklist
 
-Выясни и запиши `pilot.py set --constraint "<правило>"` каждое из найденного (источник: README, CONTRIBUTING, `docs/`,
-настройки защиты ветки, CI-workflows):
+Find out and record with `pilot.py set --constraint "<rule>"` each item that applies (sources: README, CONTRIBUTING,
+`docs/`, branch protection settings, CI workflows):
 
-- основная ветка и защита: PR-only, обязательные проверки, тип слияния, удаление веток;
-- какие проверки гоняет CI (типы, unit, e2e, линт миграций) и что из этого должно быть зелёным до ревью;
-- правила миграций и серверных функций: кто и когда применяет, идемпотентность, явные права на новые объекты;
-- UI-стандарт: дизайн-система/гайд, компоненты списков и диалогов, языки интерфейса и способ локализации;
-- деплой и превью: откуда собирается прод, есть ли превью на PR, лимит превью-веток;
-- служебные файлы: допустим ли `.pilot/` в основной ветке (см. SKILL.md, «Артефакты прогона»);
-- план развития репозитория (`docs/ENTWICKLUNGSPLAN.md`, `ROADMAP.md`, `docs/PLAN*.md`): прочитай его целиком, найди
-  этап и шаг для брифа, проверь, что предшествующие шаги закрыты или бриф явно их не требует; запиши
-  `--constraint "План: этап N, шаг N.m (<файл>); вне шага → proposed и Parkplatz"`. Открытые решения владельца из
-  плана, от которых зависит шаг, — первые вопросы Briefing;
-- реестр слоёв (`docs/SCHICHTEN.md` или аналог «ядро / правила скилла / модель»): назови слой брифа и запиши
-  `--constraint "Schicht: Kern | Regeln | Modell (<файл> §N)"`. Если бриф переносит тему в другой слой, чем указано
-  в реестре, — это первый вопрос Briefing, а не решение прогона; при согласии владельца реестр и ADR правятся в том же PR;
-- вспомогательные навыки из каталога по ролям `interview`, `tickets`, `review`, `diagnose`, `design` →
-  `pilot.py set --helper role=имя`. Записывай только реально установленные навыки.
+- the main branch and its protection: PR-only, required checks, merge type, branch deletion;
+- which checks CI runs (types, unit, e2e, migration lint) and which of them must be green before review;
+- rules for migrations and server functions: who applies them and when, idempotency, explicit grants on new objects;
+- the UI standard: design system or guide, list and dialog components, interface languages and the localization
+  method;
+- deploy and preview: where production is built from, whether PRs get a preview, the limit on preview branches;
+- service files: whether `.pilot/` is allowed in the main branch (see SKILL.md, "Run artifacts");
+- the repository's roadmap (`ROADMAP.md`, `docs/ROADMAP.md`, `docs/PLAN*.md`): read it in full, find the stage and
+  step for the brief, check that the preceding steps are closed or that the brief clearly does not need them; record
+  `--constraint "Roadmap: stage N, step N.m (<file>); outside the step → proposed and parking lot"`. Open owner
+  decisions from the roadmap that the step depends on are the first Briefing questions;
+- a layer registry (`docs/LAYERS.md` or a similar "core / rules / model" document): name the layer of the brief and
+  record `--constraint "Layer: core | rules | model (<file> §N)"`. If the brief moves a topic to a layer other than
+  the one the registry states, that is the first Briefing question, not a decision of the run; if the owner agrees,
+  the registry and the ADR are updated in the same PR;
+- helper skills from your skill catalogue for the roles `interview`, `tickets`, `review`, `diagnose`, `design` →
+  `pilot.py set --helper role=name`. Record only skills that are actually installed.
 
-Карточка этапа: «Настраиваю репозиторий и дашборд» / «Setting up the repo and the dashboard».
+Phase card: "Setting up the repo and the dashboard".
 
 ### 2. Requirements
-- Атомарность: одно требование — одна проверяемая фраза. Склейки «и/или» режь.
-- У каждого `R-n`: `text`, `source` (цитата или раздел брифа), `kind` (`functional` | `data` | `ui` | `security` | `ops`), `status: open`.
-- Всё, чего в брифе нет, но без чего не сделать — `kind: proposed`; на воротах пользователь принимает или удаляет.
-- Заполни таблицу `requirements.md`: `check` ищет строку `| R-n |` для каждого требования.
-- Ворота: полный список `R-n` по областям — сообщением в чат (и он уже на дашборде); окно — один вопрос
-  «Подтверждаете список требований?» с вариантами `Подтверждаю` / `Нужны правки`, в теле только счётчик
-  (`N требований, из них M proposed`). Не вставляй список в тело окна и не смешивай ворота с вопросами Briefing.
-- Выход этапа: пользователь ответил «да» (окном или текстом). В `automatic` — продолжай, но помечай в отчёте.
+- Atomicity: one requirement is one checkable sentence. Split "and/or" bundles.
+- Every `R-n` has: `text`, `source` (a quote or a section of the brief), `kind` (`functional` | `data` | `ui` |
+  `security` | `ops`), `status: open`.
+- Everything that is not in the brief but is needed to deliver it is `kind: proposed`; at the gate the user accepts
+  or removes it.
+- Fill in the table in `requirements.md`: `check` looks for a row `| R-n |` for every requirement.
+- Gate: the full `R-n` list by area as a chat message (it is already on the dashboard); the prompt is one question,
+  "Do you confirm the requirements list?", with the options `Confirm` / `Needs changes` and only a counter in the
+  body (`N requirements, M of them proposed`). Do not paste the list into the prompt body and do not mix the gate
+  with Briefing questions.
+- Phase exit: the user answered "yes" (in the prompt or as text). In `automatic` — continue, but flag it in the
+  report.
 
 ### 3. Briefing
-- Формат вопроса: `R-3: <вопрос>` + варианты. Сначала вопросы текстом в чат, затем окно: не больше 3 вопросов
-  в одном окне, у каждого варианты ответа; длинные пояснения — в чат, не в тело окна. Ответ текстом принимается.
-- Ответ пиши в `pilot.py req note R-3 "<ответ>"`. Если ответ меняет требование — правь `--text` и добавь запись в журнал.
-- Противоречия между `R-n` решай здесь, не в Spec.
+- Question format: `R-3: <question>` + options. First the questions as text in chat, then the prompt: at most 3
+  questions per prompt, each with answer options; long explanations go to chat, not into the prompt body. A text
+  answer is accepted.
+- Write the answer with `pilot.py req note R-3 "<answer>"`. If the answer changes the requirement, edit `--text` and
+  add a log entry.
+- Resolve contradictions between `R-n` here, not in Spec.
 
 ### 4. Spec
-- Для каждого `R-n` — раздел `### S-n — R-n: <имя>` в `spec.md`: данные (таблицы/поля), права (роли, политики
-  доступа, серверные функции), UI (экран, список/диалог по стандарту репозитория), крайние случаи, что не делаем.
-- `pilot.py req set R-n --spec S-n` (статус станет `specified`).
-- Блокер: `pilot.py check --phase spec` показывает `R-n` без спеки или без заголовка.
+- For every `R-n`, a section `### S-n — R-n: <name>` in `spec.md`: data (tables/fields), access rights (roles,
+  access policies, server functions), UI (the screen, a list or dialog following the repository standard), edge
+  cases, what is out of scope.
+- `pilot.py req set R-n --spec S-n` (the status becomes `specified`).
+- Blocker: `pilot.py check --phase spec` lists every `R-n` without a spec or without a heading.
 
 ### 5. Plan
-- Тикет вертикальный: миграция + API/функция + UI + тест в одном `T-n`, если глубина не `deep`.
-- Поля: `title`, `requirements: [R-n]`, `depends_on: [T-m]`, `acceptance: [...]`, `status: todo`.
-- В трекер публикуй после ворот; URL — `pilot.py ticket set T-n --url`.
+- A ticket is vertical: migration + API/function + UI + test in one `T-n`, unless the depth is `deep`.
+- Fields: `title`, `requirements: [R-n]`, `depends_on: [T-m]`, `acceptance: [...]`, `status: todo`.
+- Publish to the tracker after the gate; URL — `pilot.py ticket set T-n --url`.
 
 ### 6. Development
-- Перед первым коммитом: `pilot.py ticket set T-1 --status in_progress`.
-- Коммит: `T-1: <что сделано>`. PR-описание — таблица `T-n → R-n`.
-- Тикет, отданный на ревью, — `--status review`; `done` ставь после закрытия замечаний.
-- Не расширяй объём: новое пожелание пользователя → новое `R-n` (`proposed`) и решение на следующих воротах.
+- Before the first commit: `pilot.py ticket set T-1 --status in_progress`.
+- Commit: `T-1: <what was done>`. The PR description is a table `T-n → R-n`.
+- A ticket handed over for review is `--status review`; set `done` after the findings are closed.
+- Do not widen the scope: a new wish from the user → a new `R-n` (`proposed`) and a decision at the next gate.
 
 ### 7. Code review
-Чек-лист, если навык роли `review` не записан:
-- **Стандарты:** правила репозитория из `constraints` соблюдены; миграции идемпотентны и не в запрещённых ветках;
-  права на новые таблицы и функции заданы явно; UI использует стандартные компоненты списков/диалогов; нет секретов
-  в коде; тексты UI на всех языках интерфейса проекта.
-- **Спека:** каждое `S-n` реализовано; крайние случаи покрыты; ничего лишнего «по дороге».
-- Каждое замечание → `T-n` (новый или `status: review` у существующего). Ревью закрыто, когда все тикеты `done`/`dropped`.
+The checklist when no `review` role skill is recorded:
+- **Standards:** the repository rules from `constraints` are followed; migrations are idempotent and not on
+  forbidden branches; grants on new tables and functions are explicit; the UI uses the standard list/dialog
+  components; no secrets in the code; UI texts exist in every interface language of the project.
+- **Spec:** every `S-n` is implemented; edge cases are covered; nothing extra was added "along the way".
+- Every finding → a `T-n` (a new one, or `status: review` on an existing one). The review is closed when all tickets
+  are `done`/`dropped`.
 
 ### 8. Acceptance
-- `acceptance.md`: для каждого `R-n` строка `| R-n | шаг | где | результат | скриншот |`.
-- `pilot.py req set R-n --status verified` — только после `done` всех его тикетов; `dropped` — с `--reason`.
-- Подпись пользователя — текстом в чате; затем `pilot.py phase acceptance done` (сам проверит трассировку и поставит
-  `finished_at`), финальный `render`, публикация, отчёт.
+- `acceptance.md`: for every `R-n` a row `| R-n | step | where | result | screenshot |`.
+- `pilot.py req set R-n --status verified` — only after all its tickets are `done`; `dropped` — with `--reason`.
+- The user's sign-off is a text message in chat; then `pilot.py phase acceptance done` (it checks traceability
+  itself and sets `finished_at`), the final `render`, publication, report.

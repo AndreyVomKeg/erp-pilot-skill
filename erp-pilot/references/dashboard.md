@@ -1,31 +1,34 @@
-# Дашборд и схема `state.json`
+# Dashboard and the `state.json` schema
 
-Дашборд — один файл `dashboard/index.html`, в который `pilot.py render` встраивает актуальный `state.json`
-(без запросов к сети, работает с диска и как статический сайт). Шаблон — `assets/dashboard/index.html`,
-плейсхолдер `__STATE__`. Переключатели: тема (светлая/тёмная, только в памяти страницы — Web Storage в превью запрещён), язык RU/EN,
-кнопка «обновить» перезагружает страницу. Таймер активного этапа считается в браузере от `started_at`.
+The dashboard is a single file, `dashboard/index.html`, into which `pilot.py render` embeds the current `state.json`
+(no network requests; it works from disk and as a static site). The template is `assets/dashboard/index.html` with
+the placeholder `__STATE__`. Switches: theme (light/dark, kept in page memory only — Web Storage is blocked in
+sandboxed previews), language EN/RU, and a "refresh" button that reloads the page. The timer of the active phase is
+computed in the browser from `started_at`.
 
-## Рендер и публикация
+## Render and publication
 
 1. `python3 scripts/pilot.py --dir .pilot/<run-id> render` → `.pilot/<run-id>/dashboard/index.html`.
-   Рендер локальный и дешёвый — делай после каждой команды, изменившей состояние.
-2. Опубликуй папку `.pilot/<run-id>/dashboard` как статический сайт (платформенный деплой сайта;
-   имя сайта = `title.ru` прогона). При повторной публикации обновляй тот же сайт, а не создавай новый.
-   Дашборд содержит тексты требований и спецификаций целевого продукта — публикуй только с ограничением доступа
-   (приватный артефакт, защищённый хостинг). Если платформа даёт лишь общедоступную ссылку, спроси пользователя
-   в Preflight и запиши решение: `pilot.py set --constraint "Дашборд: <публично | приватно | только локальный рендер>"`.
-3. Адрес → `pilot.py set --dashboard-url <url>`; он показывается в карточке прогона и в отчёте.
-4. Публикуй на каждых воротах, при закрытии этапа и в финале — чтобы в момент любого вопроса к пользователю
-   дашборд был актуален. Между этими точками достаточно локального рендера.
+   Rendering is local and cheap — do it after every command that changed the state.
+2. Publish the folder `.pilot/<run-id>/dashboard` as a static site with the site hosting your platform offers
+   (site name = the run's `title.en`). On republication update the same site instead of creating a new one.
+   The dashboard contains the requirement and spec texts of the target product — publish it only with restricted
+   access (a private artifact, protected hosting). If your platform has no site hosting or offers only a public
+   link, ask the user in Preflight and record the decision:
+   `pilot.py set --constraint "Dashboard: <public | private | local render only>"`. With `local render only`, give
+   the user the path to the local file instead of an address.
+3. Address → `pilot.py set --dashboard-url <url>`; it is shown in the run card and in the report.
+4. Publish at every gate, when a phase closes and at the end — so that the dashboard is current whenever the user
+   is asked a question. Between those points a local render is enough.
 
-## Схема `state.json` (schema 1)
+## `state.json` schema (schema 1)
 
 ```json
 {
   "schema": 1,
   "run": {
     "id": "2026-10-26-erp-pilot-check",
-    "title": {"ru": "Проверка ERP Pilot", "en": "ERP Pilot check"},
+    "title": {"en": "ERP Pilot check", "ru": "Проверка ERP Pilot"},
     "mode": "semi-automatic",
     "depth": "normal",
     "started_at": "2026-10-26T18:56:00+01:00",
@@ -34,15 +37,15 @@
     "branch": "pilot/2026-10-26-erp-pilot-check",
     "pr_url": null,
     "dashboard_url": null,
-    "constraints": ["PR-only", "миграции применяет администратор после слияния"],
+    "constraints": ["PR-only", "migrations are applied by an administrator after the merge"],
     "helpers": {"review": "my-review-skill"}
   },
   "phases": [
     {"id": "preflight", "status": "active", "started_at": "...", "finished_at": null,
-     "note": {"ru": "…", "en": "…"}}
+     "note": {"en": ["…", "…"], "ru": ["…", "…"]}}
   ],
   "requirements": [
-    {"id": "R-1", "text": "…", "source": "бриф, абзац 2", "kind": "functional",
+    {"id": "R-1", "text": "…", "source": "brief, paragraph 2", "kind": "functional",
      "status": "open", "spec": null, "tickets": [], "note": null, "reason": null}
   ],
   "tickets": [
@@ -55,9 +58,12 @@
 }
 ```
 
-### Словари статусов
+`title.ru` and `note.ru` feed the dashboard's RU switch; `init` copies the English title into `title.ru` unless
+`--title-ru` is given.
 
-| Поле | Значения |
+### Status dictionaries
+
+| Field | Values |
 |---|---|
 | `phases[].status` | `ahead` · `active` · `done` · `skipped` |
 | `requirements[].status` | `open` · `specified` · `planned` · `implemented` · `verified` · `dropped` |
@@ -65,30 +71,33 @@
 | `tickets[].status` | `todo` · `in_progress` · `review` · `done` · `dropped` |
 | `run.mode` | `manual` · `semi-automatic` · `automatic` |
 | `run.depth` | `light` · `normal` · `deep` |
-| `run.helpers` | объект `роль → имя навыка`; роли `interview` · `tickets` · `review` · `diagnose` · `design` |
+| `run.helpers` | an object `role → skill name`; roles `interview` · `tickets` · `review` · `diagnose` · `design` |
 
-Порядок этапов фиксирован: `preflight, requirements, briefing, spec, plan, development, code_review, acceptance`.
-`pilot.py` не даёт открыть этап, пока предыдущий не `done|skipped`, не закрывает этап с пропусками трассировки
-и не даёт пропустить `requirements` и `acceptance`. Переходы `R-n` — только вперёд (`open → specified → planned →
-implemented → verified`), `dropped` из любого статуса с `reason`; назад — `--reopen` с записью в журнал.
+The phase order is fixed: `preflight, requirements, briefing, spec, plan, development, code_review, acceptance`.
+`pilot.py` does not open a phase until the previous one is `done|skipped`, does not close a phase with traceability
+gaps and does not let `requirements` and `acceptance` be skipped. `R-n` transitions go forward only (`open →
+specified → planned → implemented → verified`), `dropped` from any status with a `reason`; going back needs
+`--reopen` and leaves a log entry.
 
-## Тексты карточки этапов (по умолчанию, можно переопределить `--note-ru/--note-en`)
+## Phase card texts (defaults; override with `--note-en` / `--note-en-sub`)
 
-| Этап | RU заголовок / подзаголовок | EN |
-|---|---|---|
-| preflight | Настраиваю репозиторий и дашборд / Дальше бриф станет требованиями, и ни одно не потеряется до конца | Setting up the repo and the dashboard / Next, the brief becomes requirements, and none of them gets lost before the end |
-| requirements | Превращаю бриф в нумерованные требования / Каждое R-n получит источник и дойдёт до приёмки | Turning the brief into numbered requirements / Every R-item gets a source and will reach acceptance |
-| briefing | Уточняю неясные требования / Вопросы привязаны к номерам R-n | Clarifying unclear requirements / Questions are tied to R-numbers |
-| spec | Пишу спецификацию / У каждого требования появляется решение S-n | Writing the spec / Every requirement gets a decision S-n |
-| plan | Собираю план и тикеты / Вертикальные T-n с зависимостями и критериями приёмки | Building the plan and tickets / Vertical T-items with dependencies and acceptance criteria |
-| development | Реализую тикеты / Коммиты по T-n, один PR на прогон | Implementing tickets / Commits per T-item, one PR per run |
-| code_review | Ревью по двум осям / Стандарты репозитория и соответствие спеке | Two-axis code review / Repo standards and spec compliance |
-| acceptance | Приёмка / Каждое R-n проверено или снято с причиной | Acceptance / Every R-item verified or dropped with a reason |
+| Phase | Title / subtitle |
+|---|---|
+| preflight | Setting up the repo and the dashboard / Next, the brief becomes requirements, and none of them gets lost before the end |
+| requirements | Turning the brief into numbered requirements / Every R-item gets a source and will reach acceptance |
+| briefing | Clarifying unclear requirements / Questions are tied to R-numbers |
+| spec | Writing the spec / Every requirement gets a decision S-n |
+| plan | Building the plan and tickets / Vertical T-items with dependencies and acceptance criteria |
+| development | Implementing tickets / Commits per T-item, one PR per run |
+| code_review | Two-axis code review / Repo standards and spec compliance |
+| acceptance | Acceptance / Every R-item verified or dropped with a reason |
 
-## Визуальные решения (зафиксированы по макету)
+The Russian defaults live in `PHASE_NOTES` in `scripts/pilot.py`; override them with `--note-ru` / `--note-ru-sub`.
 
-- Светлая тема по умолчанию; фон `#f4f5f8`, карточки белые, радиус 20 px, тонкая рамка.
-- Карточка активного этапа — индиго `#2f49e0`, крупный таймер справа, под ним «в “<этап>”».
-- Полоса прогресса из 8 сегментов: `done` — светлый индиго, `active` — градиент оранжевый→жёлтый, `ahead` — приглушённый.
-- Чипы режима и глубины — pill с рамкой; логотип `ERP` + чёрный блок `Pilot`.
-- Типографика Inter (системный fallback), крупный заголовок 32 px, текст таблиц 14 px, переносы в ячейках.
+## Visual decisions (fixed by the mockup)
+
+- Light theme by default; background `#f4f5f8`, white cards, 20 px radius, a thin border.
+- The active-phase card is indigo `#2f49e0` with a large timer on the right and "in “<phase>”" under it.
+- A progress bar of 8 segments: `done` — light indigo, `active` — an orange→yellow gradient, `ahead` — muted.
+- Mode and depth chips are bordered pills; the logo is `ERP` + a black block `Pilot`.
+- Typography: Inter (system fallback), a 32 px headline, 14 px table text, wrapping inside cells.

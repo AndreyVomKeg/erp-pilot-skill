@@ -1,25 +1,25 @@
-# Спецификация — <run-id>
+# Spec — <run-id>
 
-Каждое требование `R-n` получает решение `S-n`. `pilot.py check` ищет заголовок вида `### S-n — R-n: …`;
-раздел без `S-n` и `R-n` в заголовке не считается спекой.
+Every requirement `R-n` gets a decision `S-n`. `pilot.py check` looks for a heading of the form `### S-n — R-n: …`;
+a section without `S-n` and `R-n` in its heading does not count as a spec.
 
-## Контекст и ограничения репозитория
+## Context and repository constraints
 
-- Правила: PR-only / миграции / UI-стандарт — см. `state.run.constraints`.
-- Затрагиваемые модули:
+- Rules: PR-only / migrations / UI standard — see `state.run.constraints`.
+- Affected modules:
 
-## Решения
+## Decisions
 
-### S-n — R-n: <краткое имя>
+### S-n — R-n: <short name>
 
-- **Данные:** таблицы, поля, миграция (имя файла), индексы.
-- **Права:** роли, политики доступа на уровне строк (RLS) или их аналог, серверные функции/RPC и их проверки.
-- **UI:** экран/маршрут, список или диалог по стандарту репозитория, тексты на языке интерфейса.
-- **Крайние случаи:** пустые данные, конкурентные правки, откат.
-- **Не делаем:** явные исключения.
+- **Data:** tables, fields, migration (file name), indexes.
+- **Access rights:** roles, row-level security (RLS) policies or their equivalent, server functions/RPC and their checks.
+- **UI:** screen/route, a list or dialog following the repository standard, texts in the interface language.
+- **Edge cases:** empty data, concurrent edits, rollback.
+- **Out of scope:** explicit exclusions.
 
-## Матрица трассировки
+## Traceability matrix
 
-| R-n | S-n | Тикеты | Проверка на приёмке |
+| R-n | S-n | Tickets | Acceptance check |
 |---|---|---|---|
 | R-n | S-n | T-n | |

@@ -16,7 +16,7 @@ class PilotCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name) / "2026-01-01-demo"
-        self.ok("init", "--title-ru", "Тест", "--repo", "acme/erp")
+        self.ok("init", "--title-en", "Test", "--repo", "acme/erp")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -63,7 +63,7 @@ class PilotCase(unittest.TestCase):
         text = (self.dir / "requirements.md").read_text(encoding="utf-8")
         self.assertIn("2026-01-01-demo", text)
         self.assertNotIn("<run-id>", text)
-        self.assertNotIn("<дата>", text)
+        self.assertNotIn("<date>", text)
         self.assertEqual(self.state()["run"]["helpers"], {})
 
     # phases

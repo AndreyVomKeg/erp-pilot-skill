@@ -1,24 +1,24 @@
-# Приёмка — <run-id>
+# Acceptance — <run-id>
 
-Условие закрытия: `pilot.py check` без пропусков (каждое `R-n` — `verified` или `dropped` с причиной и имеет строку
-в таблице ниже), подпись пользователя в чате.
+Closing condition: `pilot.py check` reports no gaps (every `R-n` is `verified` or `dropped` with a reason and has a
+row in the table below) and the user has signed off in chat.
 
-## Где проверяли
+## Where it was checked
 
-- Превью: <url>, коммит <sha>
-- Прод: <url>, после слияния PR <url> (только при глубине `deep` или по просьбе)
+- Preview: <url>, commit <sha>
+- Production: <url>, after merging PR <url> (only at `deep` depth or on request)
 
-## Проверка требований
+## Requirement checks
 
-| R-n | Шаг проверки | Где | Результат | Скриншот |
+| R-n | Check step | Where | Result | Screenshot |
 |---|---|---|---|---|
-| R-n | <шаг проверки> | превью / прод | ✓ / ✗ | |
+| R-n | <check step> | preview / production | ✓ / ✗ | |
 
-## Снятые требования
+## Dropped requirements
 
-| R-n | Причина | Кто решил |
+| R-n | Reason | Decided by |
 |---|---|---|
 
-## Подпись
+## Sign-off
 
-- Пользователь: <имя>, <дата>, формулировка согласия.
+- User: <name>, <date>, the wording of the approval.

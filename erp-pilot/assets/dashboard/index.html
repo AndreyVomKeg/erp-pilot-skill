@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,8 +96,8 @@
         <button data-theme="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       </div>
       <div class="seg-btns" id="lang">
-        <button data-lang="ru" aria-pressed="true">RU</button>
-        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="en" aria-pressed="true">EN</button>
+        <button data-lang="ru" aria-pressed="false">RU</button>
       </div>
     </div>
   </header>
@@ -143,7 +143,7 @@
   };
   var RCLS={open:'neutral',specified:'info',planned:'info',implemented:'warn',verified:'ok',dropped:'drop'};
   var TCLS={todo:'neutral',in_progress:'warn',review:'info',done:'ok',dropped:'drop'};
-  var lang = document.documentElement.lang || 'ru'; /* Zustand nur im Speicher: Web Storage ist in der Vorschau nicht erlaubt */
+  var lang = document.documentElement.lang || 'en'; /* state lives in memory only: Web Storage is blocked in sandboxed previews */
   var theme = 'light';
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function fmt(s,v){return s.replace('%s',v);}
@@ -163,15 +163,15 @@
     document.documentElement.lang=lang; document.documentElement.setAttribute('data-theme',theme);
     document.querySelectorAll('#lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});
     document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===theme));});
-    document.title='ERP Pilot — '+(run.title[lang]||run.title.ru);
-    document.getElementById('title').textContent=run.title[lang]||run.title.ru;
+    document.title='ERP Pilot — '+(run.title[lang]||run.title.en||run.title.ru);
+    document.getElementById('title').textContent=run.title[lang]||run.title.en||run.title.ru;
     var meta='<span class="chip">'+esc(T.mode_v[run.mode]||run.mode)+'</span><span class="chip">'+esc(T.depth_v[run.depth]||run.depth)+'</span>'+
              '<span>'+esc(T.started+' '+dateLabel(run.started_at))+(run.finished_at?' · '+esc(T.finished+' '+dateLabel(run.finished_at)):'')+'</span>';
     document.getElementById('meta').innerHTML=meta;
 
     var a=active(), last=S.phases[S.phases.length-1];
     var cur=a||(last.status==='done'?last:S.phases[0]);
-    var note=cur.note[lang]||cur.note.ru||['',''];
+    var note=cur.note[lang]||cur.note.en||cur.note.ru||['',''];
     var h='<div><div class="label"><span class="dot"></span>'+esc(T.phase[cur.id])+'</div><h2>'+esc(note[0])+'</h2><p>'+esc(note[1]||'')+'</p></div>'+
           '<div class="timer"><div class="t" id="timer">0:00</div><div class="in">'+esc((a||last.status!=='done')?fmt(T.inPhase,T.phase[cur.id]):T.total)+'</div></div>'+
           '<div class="phases">'+S.phases.map(function(p){

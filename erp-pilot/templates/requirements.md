@@ -1,24 +1,24 @@
-# Требования — <run-id>
+# Requirements — <run-id>
 
-Источник: бриф пользователя от <дата>. Статусы ведутся в `state.json` (`pilot.py req list`); этот файл — читаемая версия
-с контекстом. Нумерация `R-n` совпадает со `state.json` и не переиспользуется после удаления.
-`pilot.py check` ищет здесь строку таблицы `| R-n |` для каждого требования — заполняй таблицу, а не только state.
+Source: the user's brief of <date>. Statuses are kept in `state.json` (`pilot.py req list`); this file is the
+readable version with context. The `R-n` numbering matches `state.json` and is not reused after a removal.
+`pilot.py check` looks here for a table row `| R-n |` for every requirement — fill in the table, not only the state.
 
-## Бриф (как получен)
+## Brief (as received)
 
-> Вставь бриф дословно. Не редактируй — это источник для колонки «Источник».
+> Paste the brief verbatim. Do not edit it — it is the source for the "Source" column.
 
-## Требования
+## Requirements
 
-| № | Требование | Вид | Источник | Открытые вопросы |
+| No. | Requirement | Kind | Source | Open questions |
 |---|---|---|---|---|
-| R-n | <одна проверяемая фраза> | functional | бриф, абзац … | |
+| R-n | <one checkable sentence> | functional | brief, paragraph … | |
 
-## Предложенные (не из брифа, `proposed`)
+## Proposed (not from the brief, `proposed`)
 
-| № | Требование | Почему нужно | Решение пользователя |
+| No. | Requirement | Why it is needed | User's decision |
 |---|---|---|---|
 
-## Вне объёма
+## Out of scope
 
-- Что явно не делаем в этом прогоне и почему.
+- What is explicitly not done in this run, and why.

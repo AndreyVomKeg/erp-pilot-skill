@@ -1,50 +1,50 @@
-# `pilot.py` — состояние прогона
+# `pilot.py` — run state
 
-Только стандартная библиотека Python 3.10+. Все команды принимают `--dir <папка прогона>` (по умолчанию текущая).
+Python 3.10+ standard library only. Every command accepts `--dir <run folder>` (default: the current folder).
 
 ```bash
-P="python3 <skill>/scripts/pilot.py --dir .pilot/2026-10-26-lager-filter"
+P="python3 <skill>/scripts/pilot.py --dir .pilot/2026-10-26-warehouse-filter"
 
-$P init --title-ru "Фильтр по складу" --title-en "Warehouse filter" \
-        --repo acme/erp --mode semi-automatic --depth normal
-$P set --dashboard-url https://…  --constraint "PR-only" --constraint "миграции применяет администратор"
-$P set --helper review=my-review-skill --helper tickets=my-tickets-skill   # роли: interview, tickets, review, diagnose, design
+$P init --title-en "Warehouse filter" --repo acme/erp --mode semi-automatic --depth normal
+        # optional: --title-ru "Фильтр по складу" for the dashboard's RU switch
+$P set --dashboard-url https://…  --constraint "PR-only" --constraint "migrations are applied by an administrator"
+$P set --helper review=my-review-skill --helper tickets=my-tickets-skill   # roles: interview, tickets, review, diagnose, design
 
-$P phase preflight done --auto-next           # закрыть этап (с проверкой трассировки) и открыть следующий
+$P phase preflight done --auto-next           # close the phase (with the traceability check) and open the next one
 $P phase requirements done; $P phase briefing start
-$P phase briefing skip --auto-next            # допустимо при light; только активный или следующий этап
-$P phase spec start --reopen                  # заново открыть закрытый этап (журналируется)
-$P phase plan done --force                    # закрыть с пропусками — только по слову пользователя, журналируется
+$P phase briefing skip --auto-next            # allowed at light depth; only the active or the next phase
+$P phase spec start --reopen                  # reopen a closed phase (logged)
+$P phase plan done --force                    # close despite gaps — only on the user's word, logged
 
-$P req add "Список заказов фильтруется по складу" --source "бриф, абзац 2" --kind functional   # → R-1
-$P req note R-1 "Ответ пользователя: склад по умолчанию — из профиля"
+$P req add "The order list can be filtered by warehouse" --source "brief, paragraph 2" --kind functional   # → R-1
+$P req note R-1 "User's answer: the default warehouse comes from the profile"
 $P req set R-1 --spec S-1                     # → specified
-$P ticket add "Фильтр по складу в списке заказов" --req R-1 --acceptance "фильтр сохраняется в URL"  # → T-1, R-1 → planned
+$P ticket add "Warehouse filter in the order list" --req R-1 --acceptance "the filter is kept in the URL"  # → T-1, R-1 → planned
 $P ticket set T-1 --status in_progress --url https://…/issues/12
-$P ticket set T-1 --status review             # на ревью
-$P ticket set T-1 --status done               # R-1 → implemented, когда все живые тикеты done
-$P req set R-1 --status verified              # только при спеке и закрытых тикетах
-$P req set R-2 --status dropped --reason "пользователь снял 26.10: не нужно в этом релизе"
-$P req set R-2 --status open --reopen         # назад — только с --reopen (reason очищается, запись в журнал)
+$P ticket set T-1 --status review             # handed over for review
+$P ticket set T-1 --status done               # R-1 → implemented once all live tickets are done
+$P req set R-1 --status verified              # only with a spec and closed tickets
+$P req set R-2 --status dropped --reason "dropped by the user on 26 Oct: not needed in this release"
+$P req set R-2 --status open --reopen         # going back needs --reopen (the reason is cleared, a log entry is added)
 
-$P check --phase plan                         # пропуски для этапа; код 1, если есть
-$P check                                      # полная трассировка (acceptance)
+$P check --phase plan                         # gaps for the phase; exit code 1 if there are any
+$P check                                      # full traceability (acceptance)
 $P render                                     # → .pilot/<run-id>/dashboard/index.html
-$P status; $P req list; $P ticket list; $P log "комментарий в журнал"
+$P status; $P req list; $P ticket list; $P log "a comment for the log"
 ```
 
-## Защиты, зашитые в скрипт
+## Guards built into the script
 
-| Что | Правило |
+| What | Rule |
 |---|---|
-| Порядок этапов | `start` только после `done`/`skipped` предыдущего; одновременно активен один этап; повторный `start` закрытого этапа — только `--reopen` |
-| Закрытие этапа | `done` запускает проверку трассировки для этого этапа; при пропусках — отказ (код 2). `--force` закрывает с записью `FORCED …` в журнал |
-| Пропуск этапа | `skip` — только активный или следующий этап; `requirements` и `acceptance` пропустить нельзя |
-| Статусы `R-n` | только вперёд `open → specified → planned → implemented → verified`; `dropped` требует `--reason`; назад — `--reopen` |
-| `implemented`/`verified` | нужны спека и живой тикет; `verified` — все тикеты `done`/`dropped` |
-| Тикеты | без `--req` не создаются; смена статуса пересчитывает статус требований (`done` всех живых → `implemented`, все `dropped` → назад к `specified`) |
-| Markdown-артефакты | `check` ищет `\| R-n \|` в `requirements.md` (с этапа Requirements) и `acceptance.md` (на Acceptance), заголовок `### S-n — R-n` в `spec.md` (с этапа Spec) |
-| `init` | подставляет `<run-id>` и дату в шаблоны; не перезаписывает без `--force` |
+| Phase order | `start` only after the previous phase is `done`/`skipped`; one phase is active at a time; starting a closed phase again needs `--reopen` |
+| Closing a phase | `done` runs the traceability check for that phase; with gaps it refuses (exit code 2). `--force` closes it and writes `FORCED …` to the log |
+| Skipping a phase | `skip` — only the active or the next phase; `requirements` and `acceptance` cannot be skipped |
+| `R-n` statuses | forward only: `open → specified → planned → implemented → verified`; `dropped` requires `--reason`; going back needs `--reopen` |
+| `implemented`/`verified` | need a spec and a live ticket; `verified` — all tickets `done`/`dropped` |
+| Tickets | cannot be created without `--req`; a status change recomputes the requirement status (all live tickets `done` → `implemented`, all `dropped` → back to `specified`) |
+| Markdown artifacts | `check` looks for `\| R-n \|` in `requirements.md` (from the Requirements phase on) and in `acceptance.md` (at Acceptance), and for a heading `### S-n — R-n` in `spec.md` (from the Spec phase on) |
+| `init` | fills `<run-id>` and the date into the templates; does not overwrite without `--force` |
 
-Что проверяется на каждом этапе — таблица в `references/phases.md`. Полный набор правил покрыт `tests/test_pilot.py`
-в репозитории навыка.
+What is checked in each phase — the table in `references/phases.md`. The whole rule set is covered by
+`tests/test_pilot.py` in the skill's source repository.

@@ -10,10 +10,11 @@ rules:
     path: "*.md"
     message: "*mixed-script*"
     reason: >-
-      The skill is written in Russian: Cyrillic prose next to Latin code/identifiers
-      triggers the mixed-script heuristic. Verified 2026-11-01: no zero-width, bidi
-      or homoglyph characters in any file. CI additionally rejects invisible/bidi
-      characters (see .github/workflows/validate.yml).
+      English edition: a few Russian example strings (run titles for the dashboard's
+      RU switch) sit next to Latin code/identifiers and trigger the mixed-script
+      heuristic. Verified 2026-11-29: no zero-width, bidi or homoglyph characters in
+      any file. CI additionally rejects invisible/bidi characters
+      (see .github/workflows/validate.yml).
   - id: "AST7"
     path: "scripts/pilot.py"
     message: "*getattr*"
